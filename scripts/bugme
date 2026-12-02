@@ -1,0 +1,29 @@
+#!/bin/sh
+# bugme launcher: find a working Python 3 and run bugme.py with the same arguments.
+#
+# On Windows, `python3` is often missing or is the Microsoft Store stub that only prints an
+# install hint, so each candidate is probed before use. Override with BUGME_PYTHON.
+# If no Python is found, hooks exit 0 quietly so a missing interpreter never blocks a prompt.
+
+here=$(dirname "$0")
+
+try() {
+  # stdin is redirected so the probe never eats the hook's JSON input
+  "$@" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' </dev/null >/dev/null 2>&1
+}
+
+if [ -n "$BUGME_PYTHON" ] && try $BUGME_PYTHON; then
+  exec $BUGME_PYTHON "$here/bugme.py" "$@"
+fi
+for py in python3 "py -3" python; do
+  # shellcheck disable=SC2086  # "py -3" must split into two words
+  if command -v ${py%% *} >/dev/null 2>&1 && try $py; then
+    exec $py "$here/bugme.py" "$@"
+  fi
+done
+
+if [ "$1" = "hook" ]; then
+  exit 0
+fi
+echo "bugme: no working Python 3 found (tried python3, py -3, python). Install Python 3.8+ or set BUGME_PYTHON." >&2
+exit 1

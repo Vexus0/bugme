@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -206,6 +207,76 @@ class TestReminders(BugmeCase):
         r = subprocess.run([sys.executable, SCRIPT, "hook", "prompt"], input="not json",
                            capture_output=True, text=True, cwd=self.project, env=self.env())
         self.assertEqual(r.returncode, 0)
+
+
+LAUNCHER = str(Path(SCRIPT).with_name("bugme"))
+
+
+class TestLauncher(BugmeCase):
+    """scripts/bugme must find a working Python even when python3 is a broken stub (Windows)."""
+
+    def fake_path(self, with_python):
+        d = os.path.join(self.tmp.name, "bin")
+        os.makedirs(d)
+        stub = os.path.join(d, "python3")
+        with open(stub, "w") as f:  # like the Microsoft Store alias: prints a hint, fails
+            f.write("#!/bin/sh\necho 'Python was not found; run without arguments to install' >&2\nexit 49\n")
+        os.chmod(stub, 0o755)
+        os.symlink(shutil.which("dirname"), os.path.join(d, "dirname"))
+        if with_python:
+            os.symlink(sys.executable, os.path.join(d, "python"))
+        return d
+
+    def run_launcher(self, args, path, stdin=""):
+        env = self.env()
+        env["PATH"] = path
+        return subprocess.run(["/bin/sh", LAUNCHER, *args], input=stdin, capture_output=True,
+                              text=True, cwd=self.project, env=env)
+
+    def test_falls_back_past_broken_python3(self):
+        path = self.fake_path(with_python=True)
+        r = self.run_launcher(["add", "-"], path, stdin="via fallback python\n")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Added bugme #1", r.stdout)
+        # hook input still reaches the script through the launcher
+        self.t += 30 * HOUR
+        r = self.run_launcher(["hook", "prompt"], path, stdin=json.dumps({"prompt": "hi", "cwd": self.project}))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("bugme-nudge", r.stdout)
+
+    def test_no_python_hooks_stay_quiet(self):
+        path = self.fake_path(with_python=False)
+        r = self.run_launcher(["hook", "prompt"], path, stdin="{}")
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
+        r = self.run_launcher(["list"], path)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no working Python 3", r.stderr)
+
+    def test_context_points_at_launcher(self):
+        self.cli("add", "x")
+        ctx = self.hook("session-start", source="startup")
+        self.assertIn('sh "' + Path(LAUNCHER).as_posix() + '"', ctx)
+
+
+class TestProjectKeys(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(Path(SCRIPT).parent))
+        import bugme
+        self.bugme = bugme
+
+    def test_windows_paths_ignore_case_and_slashes(self):
+        slug = self.bugme.project_slug
+        a = slug(Path("C:\\Code\\App"), windows=True)
+        self.assertEqual(a, slug(Path("c:\\code\\app"), windows=True))
+        self.assertEqual(a, slug(Path("C:/Code/App"), windows=True))
+        self.assertNotEqual(a, slug(Path("C:\\Code\\Other"), windows=True))
+
+    def test_posix_paths_unchanged_and_case_sensitive(self):
+        import hashlib
+        slug = self.bugme.project_slug
+        p = Path("/home/me/App")
+        self.assertEqual(slug(p, windows=False), "App-" + hashlib.sha1(b"/home/me/App").hexdigest()[:10])
+        self.assertNotEqual(slug(p, windows=False), slug(Path("/home/me/app"), windows=False))
 
 
 if __name__ == "__main__":

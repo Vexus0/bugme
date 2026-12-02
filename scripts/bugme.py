@@ -77,9 +77,27 @@ def find_project_root(start: str | None) -> Path:
     return start_path
 
 
-def project_slug(root: Path) -> str:
-    digest = hashlib.sha1(str(root).encode("utf-8")).hexdigest()[:10]
-    name = re.sub(r"[^A-Za-z0-9_.-]+", "-", root.name or "root").strip("-") or "root"
+def launcher_path() -> str:
+    """The sh launcher next to this file, with forward slashes so Git Bash on Windows accepts it."""
+    return Path(os.path.abspath(__file__)).with_name("bugme").as_posix()
+
+
+def project_key(root: Path, windows: bool | None = None) -> str:
+    """The string a project's list is keyed on. Windows paths are case-insensitive, so
+    C:\\Code\\App and c:\\code\\app must map to the same list; elsewhere the path is used as-is."""
+    if windows is None:
+        windows = os.name == "nt"
+    if windows:
+        import ntpath
+        return ntpath.normcase(ntpath.normpath(str(root)))
+    return str(root)
+
+
+def project_slug(root: Path, windows: bool | None = None) -> str:
+    key = project_key(root, windows)
+    digest = hashlib.sha1(key.encode("utf-8")).hexdigest()[:10]
+    base = key.rstrip("\\/").replace("\\", "/").rsplit("/", 1)[-1]
+    name = re.sub(r"[^A-Za-z0-9_.-]+", "-", base or "root").strip("-") or "root"
     return f"{name}-{digest}"
 
 
@@ -359,8 +377,8 @@ def nudge_context(reason, forced, candidates, relevant_ids, script: str, prof: d
         "or other tools to deliver them."
     )
     lines.append(
-        f"If the user brushes the reminder off, run `python3 \"{script}\" feedback dismissed`; "
-        f"if they say to stop for a while, run `python3 \"{script}\" snooze <duration>`."
+        f"If the user brushes the reminder off, run `sh \"{script}\" feedback dismissed`; "
+        f"if they say to stop for a while, run `sh \"{script}\" snooze <duration>`."
     )
     lines.append("</bugme-nudge>")
     return "\n".join(lines)
@@ -371,7 +389,7 @@ def session_context(proj: Project, script: str) -> str:
     lines = ["<bugme>"]
     lines.append(
         "The bugme plugin is active. The user keeps a per-project list of bugs and notes they intend to get "
-        f"to, stored outside the repo. CLI: `python3 \"{script}\" <command>` (run `help` for commands)."
+        f"to, stored outside the repo. CLI: `sh \"{script}\" <command>` (run `help` for commands)."
     )
     if open_items:
         lines.append(f"Open items for this project ({len(open_items)}):")
@@ -428,7 +446,7 @@ def run_hook(event: str) -> None:
     cwd = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd")
     proj = Project(cwd)
     prof = load_profile()
-    script = os.path.abspath(__file__)
+    script = launcher_path()
 
     if event == "session-start":
         ctx = session_context(proj, script) if proj.open_items() else None

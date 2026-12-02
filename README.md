@@ -26,7 +26,9 @@ In Claude Code:
 /plugin install bugme@bugme
 ```
 
-Requires Python 3 on your `PATH` as `python3`. That's it: no packages, no services.
+Requires Python 3.8 or newer. bugme tries `python3`, then `py -3`, then `python`, so the usual
+Windows installs work too (set `BUGME_PYTHON` to pick one yourself). On Windows the hooks run in
+Git Bash, which comes with Git for Windows. No packages, no services.
 
 ## Use
 
@@ -81,7 +83,9 @@ Lists are stored on your machine, never in the repo, so nothing gets committed b
 ```
 
 A project is identified by its git root (or the folder you started Claude Code in, if it isn't a
-git repo), so running Claude from a subfolder still finds the same list. Set `BUGME_HOME` to keep
+git repo), so running Claude from a subfolder still finds the same list. On Windows the path is
+matched case-insensitively, so `C:\Code\App` and `c:\code\app` share one list. Moving or
+renaming a project folder starts a new list; move the matching file in `projects/` to keep it. Set `BUGME_HOME` to keep
 the data somewhere else. Uninstalling the plugin doesn't delete your lists.
 
 ## Tuning
@@ -106,6 +110,7 @@ the data somewhere else. Uninstalling the plugin doesn't delete your lists.
     candidates.
   - **Stop** reads Claude's reply for `bugme #N` mentions and records them, which is how bugme
     knows nothing has gone quiet.
+- `scripts/bugme` is a small launcher that finds a working Python 3.
 - `scripts/bugme.py` is a single dependency-free Python file that does all of the above and is
   also the CLI.
 

@@ -2,7 +2,7 @@
 name: bugme
 description: Add, list, finish or snooze items on this project's bugme list (quick bug reports and notes the user wants to be reminded about). Use when the user types /bugme, asks to note a bug or idea "for later", asks what is on their list, says an item is fixed, or asks not to be bugged/reminded for a while.
 argument-hint: "[text to add] | list | done <n> | snooze <3h> | more | less | status"
-allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bugme.py":*) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bugme.py:*)
+allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/bugme":*) Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/bugme:*)
 ---
 
 # bugme
@@ -11,7 +11,7 @@ bugme keeps a per-project list of bugs and notes on the user's machine (outside 
 reminds the user about them until they are done. All reads and writes go through one CLI:
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bugme.py" <command> [args]
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/bugme" <command> [args]
 ```
 
 Run it from the project directory. Never edit the data files by hand.
@@ -38,7 +38,7 @@ Decide what the user wants from the arguments, then run exactly one command:
 Pass free text through stdin with a quoted heredoc so quotes and `$` survive untouched:
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bugme.py" add - <<'BUGME'
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/bugme" add - <<'BUGME'
 the login button flickers on Safari
 BUGME
 ```
