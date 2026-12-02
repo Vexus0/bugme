@@ -185,6 +185,14 @@ class TestReminders(BugmeCase):
         ctx = self.hook("session-start", source="startup")
         self.assertIn("<bugme-nudge>", ctx)
 
+    def test_nudge_is_a_statement_in_chat_only(self):
+        self.cli("add", "x")
+        self.t += 30 * HOUR
+        ctx = self.prompt("refactor the parser")
+        self.assertIn("must be a statement, never a question", ctx)
+        self.assertIn("never use notifications, toasts", ctx)
+        self.assertIn("very last thing in your reply", ctx)
+
     def test_bugme_command_prompt_is_not_nudged(self):
         self.cli("add", "x")
         self.t += 30 * HOUR

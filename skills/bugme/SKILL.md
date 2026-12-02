@@ -44,7 +44,7 @@ BUGME
 ```
 
 After adding, reply in one line with the item number, e.g. "Added bugme #4. I'll bring it up when
-you're near the login code." Don't start working on the item unless the user asks; adding a bugme
+you're near the login code." (a statement, no follow-up question) Don't start working on the item unless the user asks; adding a bugme
 means "later".
 
 After `list`, show the output as-is (it is already compact). If there are several items, you may
@@ -56,8 +56,9 @@ add one line suggesting which one fits what the user is doing right now.
   `snooze` with the duration they gave (default `2h` if none) and confirm in one line. When the
   snooze ends, reminders come back gently on their own.
 - "Remind me more/less often": run `more` or `less`.
-- When you finish work that resolves an item, say so and ask "Mark bugme #N done?" Run `done N`
-  once they agree (or straight away if they already told you to).
+- When you finish work that resolves an item, say so as a statement, e.g. "This should resolve
+  bugme #N; say the word and I'll mark it done." Run `done N` once they confirm (or straight away
+  if they already told you to).
 - When you learn something about an item while working (root cause, file and line, a workaround,
   a decision), save it with `note N -` and a heredoc, so it is there next session.
 - Always refer to items as `bugme #N`. That exact form is how bugme tracks which items have been
@@ -66,6 +67,10 @@ add one line suggesting which one fits what the user is doing right now.
 ## Reminders
 
 Reminders arrive as `<bugme-nudge>` context on the user's prompts. Follow its instructions: answer
-the user first, then add one short line about one item, preferring one related to the current work.
-An item marked MUST MENTION gets a light one-liner even if it is unrelated. If the user brushes a
+the user first, then end with one short statement about one item, preferring one related to the
+current work. An item marked MUST MENTION gets a light one-liner even if it is unrelated.
+
+Anything bugme adds to a reply is a statement, never a question. Don't ask "want me to take it
+now?" or "should I...?": the main answer may already end with a question, and a second one is
+confusing. Reminders only ever appear as text in the reply, never as notifications or toasts. If the user brushes a
 reminder off ("not now", "I know"), run `feedback dismissed` and drop it.

@@ -63,9 +63,12 @@ noise you learn to ignore.
   projects.
 - **Snooze means snooze.** "Don't bug me for a few hours" means total silence until then.
   Afterwards it eases back in: the next few reminders come further apart, then return to normal.
+- **It never asks.** A reminder is always one statement at the very end of Claude's reply, after
+  the real answer. It never ends in "want me to do it now?", because your reply may already have a
+  question in it. Reminders only appear in the chat, never as desktop notifications.
 - **It builds on your notes.** While working, Claude saves what it learns about an item (root
-  cause, the file and line involved, a workaround) onto the item, and offers to mark items done
-  when it fixes them.
+  cause, the file and line involved, a workaround) onto the item, and tells you when a fix
+  should resolve an item, so you can check it off.
 
 ## Where your data lives
 

@@ -346,12 +346,17 @@ def nudge_context(reason, forced, candidates, relevant_ids, script: str, prof: d
         lines.append(f"- bugme #{i['id']}: {i['text']} (last mentioned {ago(i['last_mentioned'])}){rel}")
     lines.append("")
     lines.append(
-        "How to handle this: first do what the user asked. Then, at the end of your reply, add one short, "
-        "friendly line about ONE item (two at most). Prefer an item that is related to the user's current "
-        "work and say why now is a good time for it. Skip unrelated items unless marked MUST MENTION; a "
-        "MUST MENTION item always gets a light one-liner even if unrelated. Always write the reference as "
-        "'bugme #N' so it is tracked. Do not list the whole backlog. If the user is in the middle of "
-        "something urgent (an outage, a failing deploy), keep it to a few words."
+        "How to handle this: first do what the user asked, completely. Then, as the very last thing in "
+        "your reply, add ONE short statement about ONE item on its own line after the main answer. "
+        "Prefer an item related to the user's current work and say why now is a good time for it. Skip "
+        "unrelated items unless marked MUST MENTION; a MUST MENTION item always gets a light one-line "
+        "statement even if unrelated. The reminder must be a statement, never a question: do not ask "
+        "the user anything about it (no 'want me to take it now?', no 'should I...?', no question mark). "
+        "Your main answer may already end with a question, and a second one is confusing. State it and "
+        "stop. Always write the reference as 'bugme #N' so it is tracked. Do not list the whole backlog. "
+        "If the user is in the middle of something urgent (an outage, a failing deploy), keep it to a "
+        "few words. Reminders only ever appear as text in your reply: never use notifications, toasts "
+        "or other tools to deliver them."
     )
     lines.append(
         f"If the user brushes the reminder off, run `python3 \"{script}\" feedback dismissed`; "
@@ -377,8 +382,9 @@ def session_context(proj: Project, script: str) -> str:
     else:
         lines.append("There are no open bugme items for this project.")
     lines.append(
-        "While working: when you fix or finish something that matches an item, tell the user and ask if "
-        "you should mark it done (`done N`). When you learn something useful about an item (root cause, "
+        "While working: when you fix or finish something that matches an item, say so as a statement "
+        "(e.g. 'This should resolve bugme #3; say the word and I'll mark it done.'), never as a question, "
+        "and run `done N` once the user confirms or tells you to. When you learn something useful about an item (root cause, "
         "file location, a workaround), save it with `note N <text>` so it survives the session. Refer to "
         "items as 'bugme #N'. Reminders arrive as <bugme-nudge> context; do not bring items up on your own "
         "otherwise unless they are directly relevant to the task at hand."
