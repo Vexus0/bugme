@@ -13,8 +13,9 @@ Added bugme #4. I'll bring it up when you're near the settings UI.
 
 ... 40 minutes later, while you're editing settings.css ...
 
-Done, the new spacing tokens are applied. By the way, since you're in the settings styles:
-bugme #4 (button misaligned on mobile) would be a quick fix right now.
+Done, the new spacing tokens are applied. Want me to apply them to the profile page too?
+
+🐛 Since you're in the settings styles, bugme #4 (button misaligned on mobile) is a quick fix right now.
 ```
 
 ## Install
@@ -35,11 +36,16 @@ Git Bash, which comes with Git for Windows. No packages, no services.
 | Command | What it does |
 | --- | --- |
 | `/bugme <text>` | Add a bug or note to this project's list |
+| `/bugme !<text>` | Add an **urgent** item (`! <text>` works too) |
+| `/bugme ! 4` | Mark #4 urgent (`/bugme normal 4` undoes it) |
 | `/bugme` | Show the open items |
 | `/bugme done 3` | Mark #3 done (`done 3 4` for several) |
 | `/bugme show 3` | Show #3 with everything noted on it |
 | `/bugme snooze 3h` | No reminders for 3 hours (also `90m`, `until 14:30`) |
+| `/bugme pause` / `/bugme resume` | Pause reminders for this project until you resume |
 | `/bugme more` / `/bugme less` | Get reminded more or less often |
+| `/bugme features` | See which extras are on |
+| `/bugme enable recap` / `/bugme disable count` | Turn an extra on or off (see below) |
 | `/bugme prefix 🔔` | Change what reminders start with (`plain` for `[bugme]`, `none`, or `auto`) |
 | `/bugme status` | See your reminder settings and where the data lives |
 
@@ -69,9 +75,37 @@ noise you learn to ignore.
 - **It never asks.** A reminder is always one statement at the very end of Claude's reply, after
   the real answer. It never ends in "want me to do it now?", because your reply may already have a
   question in it. Reminders only appear in the chat, never as desktop notifications.
+- **Urgent means urgent.** Items added with `!` are listed first, come up about twice as often,
+  and get mentioned even when they're unrelated to what you're doing.
 - **It builds on your notes.** While working, Claude saves what it learns about an item (root
   cause, the file and line involved, a workaround) onto the item, and tells you when a fix
   should resolve an item, so you can check it off.
+
+## Extras
+
+Each extra can be turned on or off by itself with `/bugme enable <name>` and
+`/bugme disable <name>` (or `all`). `/bugme features` shows what's on. Like reminders, every extra
+is a single statement at the end of Claude's reply, never a question, and all of them stay quiet
+while you're snoozed or paused.
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `count` | **on** | At the start of a session: "🐛 5 open, 1 urgent, 2 untouched for a week." |
+| `recap` | off | Once a week: "🐛 This week: closed 4, added 2, 6 still open." |
+| `stale` | off | When an item has been open 30 days: "🐛 bugme #7 has been open a month. Fix it or drop it." At most one a day, and each item at most once a week. |
+| `wrapup` | off | When you say you're done for the day (or after about three hours of active work), one line naming the open item that looks quickest to finish next time. |
+| `fixed` | off | When a new git commit mentions an item (by `bugme #N` or by its words), Claude says it may be resolved and that `/bugme done N` will check it off. It never closes items on its own. |
+| `autopause` | off | See below. |
+
+**Priority tags** (`!`) aren't an extra. They're always available.
+
+### Auto-pause
+
+With `autopause` on, saying something like "done coding for now, tell me about a movie" pauses
+bugme for this project. Claude adds a one-line "🐛 Paused bugme." and then leaves your list alone,
+with no timer. When you get back to project work, Claude resumes it and greets you with the
+count ("🐛 Resumed bugme. 5 open."). A new session also starts unpaused. You can always pause and
+resume by hand with `/bugme pause` and `/bugme resume`, whether or not auto-pause is on.
 
 ## Reminder prefix
 
@@ -93,8 +127,8 @@ Lists are stored on your machine, never in the repo, so nothing gets committed b
 A project is identified by its git root (or the folder you started Claude Code in, if it isn't a
 git repo), so running Claude from a subfolder still finds the same list. On Windows the path is
 matched case-insensitively, so `C:\Code\App` and `c:\code\app` share one list. Moving or
-renaming a project folder starts a new list; move the matching file in `projects/` to keep it. Set `BUGME_HOME` to keep
-the data somewhere else. Uninstalling the plugin doesn't delete your lists.
+renaming a project folder starts a new list; move the matching file in `projects/` to keep it.
+Set `BUGME_HOME` to keep the data somewhere else. Uninstalling the plugin doesn't delete your lists.
 
 ## Tuning
 
@@ -107,16 +141,18 @@ the data somewhere else. Uninstalling the plugin doesn't delete your lists.
 | `starve_hours` | 24 | The longest any open item goes without a mention |
 | `min_gap_min` | 8 | Never remind twice within this many minutes |
 | `prefix` | `auto` | What reminder lines start with (set it with `/bugme prefix`) |
+| `features` | `count` on, the rest off | Which extras are on (set them with `/bugme enable`/`disable`) |
 | `min_interval_min` / `max_interval_min` | 15 / 240 | Bounds for the adaptive interval |
 
 ## How it's built
 
 - `skills/bugme/SKILL.md` gives you the `/bugme` command and teaches Claude the plain-language forms.
 - `hooks/hooks.json` runs `scripts/bugme.py` on three events:
-  - **SessionStart** gives Claude the open items, and may add a reminder when you've been away.
+  - **SessionStart** gives Claude the open items and adds the session count, plus a reminder,
+    recap, stale-item or possibly-fixed line when one is due.
   - **UserPromptSubmit** tracks active time and breaks. When a reminder is due, it ranks the items
     by relevance to your prompt and by how long they've been quiet, then hands Claude the
-    candidates.
+    candidates. It also handles the wrap-up line and auto-pause.
   - **Stop** reads Claude's reply for `bugme #N` mentions and records them, which is how bugme
     knows nothing has gone quiet.
 - `scripts/bugme` is a small launcher that finds a working Python 3.
