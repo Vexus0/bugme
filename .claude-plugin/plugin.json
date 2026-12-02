@@ -1,0 +1,11 @@
+{
+  "name": "bugme",
+  "displayName": "bugme",
+  "version": "0.1.0",
+  "description": "Jot a bug or note for this project with /bugme, and Claude keeps bugging you about it, at good moments, until it's done.",
+  "author": { "name": "Vexus0", "url": "https://github.com/Vexus0" },
+  "homepage": "https://github.com/Vexus0/bugme",
+  "repository": "https://github.com/Vexus0/bugme",
+  "license": "MIT",
+  "keywords": ["todo", "bugs", "notes", "reminders", "backlog", "productivity"]
+}

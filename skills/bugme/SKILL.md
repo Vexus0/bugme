@@ -1,0 +1,71 @@
+---
+name: bugme
+description: Add, list, finish or snooze items on this project's bugme list (quick bug reports and notes the user wants to be reminded about). Use when the user types /bugme, asks to note a bug or idea "for later", asks what is on their list, says an item is fixed, or asks not to be bugged/reminded for a while.
+argument-hint: "[text to add] | list | done <n> | snooze <3h> | more | less | status"
+allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bugme.py":*) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bugme.py:*)
+---
+
+# bugme
+
+bugme keeps a per-project list of bugs and notes on the user's machine (outside the repo) and
+reminds the user about them until they are done. All reads and writes go through one CLI:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bugme.py" <command> [args]
+```
+
+Run it from the project directory. Never edit the data files by hand.
+
+## Handling `/bugme $ARGUMENTS`
+
+Decide what the user wants from the arguments, then run exactly one command:
+
+| The user typed | Run |
+| --- | --- |
+| nothing | `list` |
+| `list`, `ls`, `all` | `list` (`list --all` for "all") |
+| `done 3`, `fixed #3`, `close 3 4` | `done 3` / `done 3 4` |
+| `reopen 3` | `reopen 3` |
+| `show 3` | `show 3` |
+| `rm 3`, `delete 3` | `rm 3` (confirm first if the item has notes) |
+| `snooze 3h`, `quiet until 2pm`, `pause 90m` | `snooze 3h` / `snooze until 14:00` / `snooze 90m` |
+| `unsnooze`, `resume` | `unsnooze` |
+| `more`, `less` | `more` / `less` |
+| `status`, `settings` | `status` |
+| `note: ...` (a general note, not a bug) | `note-add` with the text |
+| anything else | `add` with the text, verbatim |
+
+Pass free text through stdin with a quoted heredoc so quotes and `$` survive untouched:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bugme.py" add - <<'BUGME'
+the login button flickers on Safari
+BUGME
+```
+
+After adding, reply in one line with the item number, e.g. "Added bugme #4. I'll bring it up when
+you're near the login code." Don't start working on the item unless the user asks; adding a bugme
+means "later".
+
+After `list`, show the output as-is (it is already compact). If there are several items, you may
+add one line suggesting which one fits what the user is doing right now.
+
+## Outside `/bugme`
+
+- "Don't bug me for a few hours", "no reminders till after lunch", "stop nagging me": run
+  `snooze` with the duration they gave (default `2h` if none) and confirm in one line. When the
+  snooze ends, reminders come back gently on their own.
+- "Remind me more/less often": run `more` or `less`.
+- When you finish work that resolves an item, say so and ask "Mark bugme #N done?" Run `done N`
+  once they agree (or straight away if they already told you to).
+- When you learn something about an item while working (root cause, file and line, a workaround,
+  a decision), save it with `note N -` and a heredoc, so it is there next session.
+- Always refer to items as `bugme #N`. That exact form is how bugme tracks which items have been
+  mentioned, so nothing goes quiet for too long.
+
+## Reminders
+
+Reminders arrive as `<bugme-nudge>` context on the user's prompts. Follow its instructions: answer
+the user first, then add one short line about one item, preferring one related to the current work.
+An item marked MUST MENTION gets a light one-liner even if it is unrelated. If the user brushes a
+reminder off ("not now", "I know"), run `feedback dismissed` and drop it.
