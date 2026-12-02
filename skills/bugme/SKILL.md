@@ -1,7 +1,7 @@
 ---
 name: bugme
 description: Add, list, finish or snooze items on this project's bugme list (quick bug reports and notes the user wants to be reminded about). Use when the user types /bugme, asks to note a bug or idea "for later", asks what is on their list, says an item is fixed, or asks not to be bugged/reminded for a while.
-argument-hint: "[text to add] | list | done <n> | snooze <3h> | more | less | status"
+argument-hint: "[text to add] | list | done <n> | snooze <3h> | more | less | prefix <emoji> | status"
 allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/bugme":*) Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/bugme:*)
 ---
 
@@ -32,6 +32,7 @@ Decide what the user wants from the arguments, then run exactly one command:
 | `unsnooze`, `resume` | `unsnooze` |
 | `more`, `less` | `more` / `less` |
 | `status`, `settings` | `status` |
+| `prefix 🔔`, `prefix plain`, `prefix none`, `prefix auto` | `prefix '<value>'`, value in single quotes |
 | `note: ...` (a general note, not a bug) | `note-add` with the text |
 | anything else | `add` with the text, verbatim |
 

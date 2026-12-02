@@ -12,8 +12,13 @@ try() {
   "$@" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' </dev/null >/dev/null 2>&1
 }
 
-if [ -n "$BUGME_PYTHON" ] && try $BUGME_PYTHON; then
-  exec $BUGME_PYTHON "$here/bugme.py" "$@"
+if [ -n "$BUGME_PYTHON" ]; then
+  # a path that may contain spaces first, then a command with arguments such as "py -3.12"
+  if try "$BUGME_PYTHON"; then
+    exec "$BUGME_PYTHON" "$here/bugme.py" "$@"
+  elif try $BUGME_PYTHON; then
+    exec $BUGME_PYTHON "$here/bugme.py" "$@"
+  fi
 fi
 for py in python3 "py -3" python; do
   # shellcheck disable=SC2086  # "py -3" must split into two words

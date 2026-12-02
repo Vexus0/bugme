@@ -40,6 +40,7 @@ Git Bash, which comes with Git for Windows. No packages, no services.
 | `/bugme show 3` | Show #3 with everything noted on it |
 | `/bugme snooze 3h` | No reminders for 3 hours (also `90m`, `until 14:30`) |
 | `/bugme more` / `/bugme less` | Get reminded more or less often |
+| `/bugme prefix 🔔` | Change what reminders start with (`plain` for `[bugme]`, `none`, or `auto`) |
 | `/bugme status` | See your reminder settings and where the data lives |
 
 You don't have to use the commands. Plain language works too: "don't bug me until after lunch",
@@ -72,6 +73,13 @@ noise you learn to ignore.
   cause, the file and line involved, a workaround) onto the item, and tells you when a fix
   should resolve an item, so you can check it off.
 
+## Reminder prefix
+
+Reminder lines start with 🐛 by default. Change it with `/bugme prefix <emoji or text>` (up to 16
+characters, one line), `/bugme prefix plain` for `[bugme]`, or `/bugme prefix none`. On the legacy
+Windows console, where emoji show up as boxes, the default switches to `[bugme]` automatically.
+`/bugme prefix auto` goes back to the default.
+
 ## Where your data lives
 
 Lists are stored on your machine, never in the repo, so nothing gets committed by accident:
@@ -98,6 +106,7 @@ the data somewhere else. Uninstalling the plugin doesn't delete your lists.
 | `idle_min` | 20 | A gap this long counts as a break |
 | `starve_hours` | 24 | The longest any open item goes without a mention |
 | `min_gap_min` | 8 | Never remind twice within this many minutes |
+| `prefix` | `auto` | What reminder lines start with (set it with `/bugme prefix`) |
 | `min_interval_min` / `max_interval_min` | 15 / 240 | Bounds for the adaptive interval |
 
 ## How it's built
