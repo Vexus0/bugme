@@ -376,7 +376,11 @@ def _git_root_of(p: Path) -> Path | None:
                 gitdir = (p / gitdir).resolve()
             parts = gitdir.as_posix().split("/.git/worktrees/")
             if len(parts) == 2 and parts[0]:
-                return Path(parts[0])  # a worktree shares the main checkout's list
+                main = Path(parts[0])  # a worktree shares the main checkout's list
+                try:
+                    return main.resolve()  # match find_project_root, e.g. macOS /var -> /private/var
+                except (OSError, RuntimeError):
+                    return main
         return p  # submodule or unusual layout: its own project
     return None
 
