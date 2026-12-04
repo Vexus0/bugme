@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (unreleased)
+
+- Shorter `/bugme` description in the slash menu.
+
 ## 1.0.0 (unreleased)
 
 First public release.

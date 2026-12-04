@@ -1,7 +1,8 @@
 ---
 name: bugme
-description: Add, list, finish, prioritize or snooze items on this project's bugme list (quick bug reports and notes the user wants to be reminded about), and turn bugme's extras on or off. Use when the user types /bugme, asks to note a bug or idea "for later", asks what is on their list, says an item is fixed or urgent, asks not to be bugged/reminded for a while, or steps away from project work while auto-pause is on.
-argument-hint: "[text] | !<urgent text> | list | done <n> | snooze <3h> | pause | resume | features | status"
+description: Jot a bug or note. Claude keeps bugging you until it's done.
+when_to_use: Use for this project's bugme list (quick bug reports and notes the user wants to be reminded about). Trigger when the user types /bugme, asks to note a bug or idea "for later", asks what is on their list, says an item is fixed or urgent, asks not to be bugged or reminded for a while, wants bugme extras turned on or off, or steps away from project work while auto-pause is on.
+argument-hint: "[note] | !urgent note | done N | snooze 3h"
 allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/bugme":*) Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/bugme:*)
 ---
 
