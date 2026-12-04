@@ -1,12 +1,12 @@
 # Changelog
 
-## 1.0.1 (unreleased)
+## 1.0.1 (2026-12-04)
 
 - Shorter `/bugme` description in the slash menu.
 
-## 1.0.0 (unreleased)
+## 1.0.0 (not released separately)
 
-First public release.
+First public release, shipped as 1.0.1.
 
 - First release: `/bugme` to add, list, finish and snooze per-project items.
 - Reminders on idle returns and session starts, about every 45 active minutes otherwise.
