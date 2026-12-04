@@ -1,9 +1,29 @@
-<img src=".claude-plugin/icon.png" alt="bugme icon" width="96" align="right">
+<p align="center">
+  <img src=".claude-plugin/icon.png" alt="bugme icon" width="128">
+</p>
 
-# bugme
+<h1 align="center">bugme</h1>
 
-**The to-do list that nags you.** A per-project bug and note list for Claude Code that keeps
-bugging you until things actually get done.
+<p align="center">
+  <strong>The to-do list that nags you.</strong><br>
+  A per-project bug and note list for Claude Code that keeps bugging you until things actually get done.
+</p>
+
+<!-- Badge row: add more badges inside this paragraph (e.g. stars:
+     https://img.shields.io/github/stars/Vexus0/bugme?style=flat ) once the repo is public. -->
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-orange?style=flat"></a>
+  <a href="https://code.claude.com/docs/en/plugins"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-D97757?style=flat"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> &nbsp;&middot;&nbsp;
+  <a href="#use">Use</a> &nbsp;&middot;&nbsp;
+  <a href="#extras">Extras</a> &nbsp;&middot;&nbsp;
+  <a href="#privacy-what-bugme-runs-reads-and-stores">Privacy</a> &nbsp;&middot;&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
 You know the feeling: you spot a bug, think "yeah, I'll get to that", and three weeks later it's
 still there because you forgot it existed. Most to-do tools wait for you to check them. bugme
