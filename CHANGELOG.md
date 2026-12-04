@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 1.0.0 (unreleased)
+
+First public release.
 
 - First release: `/bugme` to add, list, finish and snooze per-project items.
 - Reminders on idle returns and session starts, about every 45 active minutes otherwise.

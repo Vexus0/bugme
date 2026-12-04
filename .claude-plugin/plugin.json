@@ -1,11 +1,28 @@
 {
   "name": "bugme",
   "displayName": "bugme",
-  "version": "0.1.0",
-  "description": "Jot a bug or note for this project with /bugme, and Claude keeps bugging you about it, at good moments, until it's done.",
-  "author": { "name": "Vexus0", "url": "https://github.com/Vexus0" },
+  "version": "1.0.0",
+  "description": "A per-project bug and note list that nags you until it's done. Jot an item with /bugme, and Claude brings it up at good moments (after a break, when you touch related code) and never lets one go quiet.",
+  "author": {
+    "name": "Vexus0",
+    "email": "154712508+Vexus0@users.noreply.github.com",
+    "url": "https://github.com/Vexus0"
+  },
   "homepage": "https://github.com/Vexus0/bugme",
   "repository": "https://github.com/Vexus0/bugme",
   "license": "MIT",
-  "keywords": ["todo", "bugs", "notes", "reminders", "backlog", "productivity"]
+  "keywords": [
+    "todo",
+    "bugs",
+    "notes",
+    "reminders",
+    "nag",
+    "backlog",
+    "productivity",
+    "hooks"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": []
+  }
 }

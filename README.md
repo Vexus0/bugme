@@ -1,11 +1,15 @@
+<img src=".claude-plugin/icon.png" alt="bugme icon" width="96" align="right">
+
 # bugme
 
-**A per-project bug and note list for Claude Code that keeps bugging you until things get done.**
+**The to-do list that nags you.** A per-project bug and note list for Claude Code that keeps
+bugging you until things actually get done.
 
 You know the feeling: you spot a bug, think "yeah, I'll get to that", and three weeks later it's
-still there because you forgot it existed. bugme fixes the forgetting. Type `/bugme` and a short
-note, and Claude will bring it back up at sensible moments, such as when you return from a break
-or when you're working on related code, until you mark it done.
+still there because you forgot it existed. Most to-do tools wait for you to check them. bugme
+doesn't wait. Type `/bugme` and a short note, and Claude brings it back up on its own at sensible
+moments, like when you return from a break or start touching related code, and keeps doing it
+until you mark the item done. No item is ever allowed to go quiet.
 
 ```
 > /bugme settings page button is misaligned on mobile
@@ -26,6 +30,9 @@ In Claude Code:
 /plugin marketplace add Vexus0/bugme
 /plugin install bugme@bugme
 ```
+
+Or in one step: `/plugin install bugme --marketplace Vexus0/bugme`. To get new versions, run
+`/plugin update bugme@bugme`, or turn on auto-update for the `bugme` marketplace in `/plugin`.
 
 Requires Python 3.8 or newer. bugme tries `python3`, then `py -3`, then `python`, so the usual
 Windows installs work too (set `BUGME_PYTHON` to pick one yourself). On Windows the hooks run in
@@ -113,6 +120,30 @@ Reminder lines start with 🐛 by default. Change it with `/bugme prefix <emoji 
 characters, one line), `/bugme prefix plain` for `[bugme]`, or `/bugme prefix none`. On the legacy
 Windows console, where emoji show up as boxes, the default switches to `[bugme]` automatically.
 `/bugme prefix auto` goes back to the default.
+
+## Where it works
+
+bugme is built for **Claude Code** (terminal, IDE extensions and the desktop app's Code tab),
+where its hooks time the reminders. Cowork loads plugin hooks too, so it should work there, but
+it's tested in Claude Code. In
+claude.ai chat only the `/bugme` skill loads and there's nowhere to keep the list, so bugme
+doesn't do anything useful there.
+
+## Privacy: what bugme runs, reads and stores
+
+- **No network.** bugme never connects to anything. It has no server, no telemetry and no
+  analytics.
+- **Stores** your lists and settings as JSON files in `~/.claude/bugme/` on your machine (see
+  below). Nothing is written into your repository.
+- **Runs** `scripts/bugme.py` with your local Python 3, through the `scripts/bugme` launcher, on
+  three Claude Code hook events: session start, each prompt you send, and the end of each reply.
+- **Reads** the prompt you send (to time reminders and match items to what you're working on) and
+  Claude's last reply (to see which `bugme #N` items were mentioned). Neither is stored.
+- **Adds** short instructions to Claude's context when a reminder is due. That's how the reminder
+  lines get into the reply.
+- **With the `fixed` extra on**, runs `git log` in your project to read recent commit messages.
+- Uninstalling the plugin leaves `~/.claude/bugme/` in place. Delete that folder to remove all of
+  bugme's data.
 
 ## Where your data lives
 

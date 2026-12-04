@@ -1,14 +1,22 @@
 {
   "name": "bugme",
-  "description": "The bugme plugin for Claude Code: a per-project bug and note list that reminds you until it's done.",
-  "owner": { "name": "Vexus0", "url": "https://github.com/Vexus0" },
+  "description": "bugme for Claude Code: a per-project bug and note list that nags you until it's done.",
+  "owner": {
+    "name": "Vexus0",
+    "url": "https://github.com/Vexus0"
+  },
   "plugins": [
     {
       "name": "bugme",
       "source": "./",
-      "description": "Jot a bug or note for this project with /bugme, and Claude keeps bugging you about it, at good moments, until it's done.",
+      "description": "A per-project bug and note list that nags you until it's done. Jot an item with /bugme, and Claude brings it up at good moments (after a break, when you touch related code) and never lets one go quiet.",
       "category": "productivity",
-      "tags": ["todo", "bugs", "notes", "reminders"]
+      "tags": [
+        "todo",
+        "bugs",
+        "notes",
+        "reminders"
+      ]
     }
   ]
 }
