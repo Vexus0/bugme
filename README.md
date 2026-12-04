@@ -194,4 +194,4 @@ Run the tests with `python3 -m unittest discover -s tests`.
 
 ## License
 
-MIT
+MIT License, Copyright (c) 2026 Vexus0. See [LICENSE](LICENSE).
