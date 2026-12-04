@@ -1,9 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- macOS: git worktrees under a symlinked folder (like /var -> /private/var) now share the main checkout's list.
+
 ## 1.0.1 (2026-12-04)
 
 - Shorter `/bugme` description in the slash menu.
-- macOS: git worktrees under a symlinked folder (like /var -> /private/var) now share the main checkout's list.
 
 ## 1.0.0 (not released separately)
 
