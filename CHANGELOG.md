@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 (2026-12-07)
 
+- CI: tests run on Python 3.10 and 3.13 (Ubuntu and macOS); 3.9 is no longer on GitHub's runners.
 - macOS: git worktrees under a symlinked folder (like /var -> /private/var) now share the main checkout's list.
 
 ## 1.0.1 (2026-12-04)
